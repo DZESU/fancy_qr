@@ -1,3 +1,8 @@
+## 0.3.0
+
+* Add `QrEyeStyle.shapedSeparator`: the light gap around each eye can follow
+  the frame shape, so the image fills the corners. Off by default.
+
 ## 0.2.0
 
 * Add `QrEyeStyle` (`FancyQrStyle.eyeStyle`): square, rounded or circle

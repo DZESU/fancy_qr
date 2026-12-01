@@ -28,6 +28,7 @@ class QrEyeStyle {
     this.frameColor,
     this.ballColor,
     this.cornerRadius = 0.3,
+    this.shapedSeparator = false,
   }) : assert(cornerRadius >= 0 && cornerRadius <= 0.5);
 
   /// Shape of the 7x7 outer frame.
@@ -46,12 +47,23 @@ class QrEyeStyle {
   /// width (0 to 0.5; 0.5 is fully round).
   final double cornerRadius;
 
+  /// When true, the light gap around each eye (the 1-module "separator")
+  /// follows [frameShape] instead of being a square, so the background image
+  /// and dots fill the corners outside a rounded or circular eye.
+  ///
+  /// This bends the QR spec, which wants a square light separator, but
+  /// scanners find eyes by scanning lines through their centers, which this
+  /// keeps intact. Every shape combination is scan-tested with it on.
+  /// Has no visible effect with a square frame.
+  final bool shapedSeparator;
+
   QrEyeStyle copyWith({
     QrEyeShape? frameShape,
     QrEyeShape? ballShape,
     Color? frameColor,
     Color? ballColor,
     double? cornerRadius,
+    bool? shapedSeparator,
   }) {
     return QrEyeStyle(
       frameShape: frameShape ?? this.frameShape,
@@ -59,6 +71,7 @@ class QrEyeStyle {
       frameColor: frameColor ?? this.frameColor,
       ballColor: ballColor ?? this.ballColor,
       cornerRadius: cornerRadius ?? this.cornerRadius,
+      shapedSeparator: shapedSeparator ?? this.shapedSeparator,
     );
   }
 
@@ -69,11 +82,18 @@ class QrEyeStyle {
       other.ballShape == ballShape &&
       other.frameColor == frameColor &&
       other.ballColor == ballColor &&
-      other.cornerRadius == cornerRadius;
+      other.cornerRadius == cornerRadius &&
+      other.shapedSeparator == shapedSeparator;
 
   @override
-  int get hashCode =>
-      Object.hash(frameShape, ballShape, frameColor, ballColor, cornerRadius);
+  int get hashCode => Object.hash(
+        frameShape,
+        ballShape,
+        frameColor,
+        ballColor,
+        cornerRadius,
+        shapedSeparator,
+      );
 }
 
 /// Visual options for a fancy QR code.

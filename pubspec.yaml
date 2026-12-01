@@ -1,6 +1,6 @@
 name: fancy_qr
 description: "Artistic halftone QR codes for Flutter: a background image fills the code and each module is drawn as a small dot, so the picture shows through and the code still scans."
-version: 0.2.0
+version: 0.3.0
 homepage: https://github.com/DZESU/fancy_qr
 
 environment:

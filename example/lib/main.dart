@@ -39,12 +39,17 @@ class _DemoPageState extends State<DemoPage> {
   QrDotShape _shape = QrDotShape.square;
   QrEyeShape _eyeFrame = QrEyeShape.square;
   QrEyeShape _eyeBall = QrEyeShape.square;
+  bool _shapedSeparator = false;
   Color _darkColor = Colors.black;
 
   FancyQrStyle get _style => FancyQrStyle(
         dotScale: _dotScale,
         dotShape: _shape,
-        eyeStyle: QrEyeStyle(frameShape: _eyeFrame, ballShape: _eyeBall),
+        eyeStyle: QrEyeStyle(
+          frameShape: _eyeFrame,
+          ballShape: _eyeBall,
+          shapedSeparator: _shapedSeparator,
+        ),
         darkColor: _darkColor,
         quietZone: _quietZone,
       );
@@ -158,6 +163,11 @@ class _DemoPageState extends State<DemoPage> {
             label: 'Eye ball',
             value: _eyeBall,
             onChanged: (v) => setState(() => _eyeBall = v),
+          ),
+          SwitchListTile(
+            title: const Text('Gap follows eye shape'),
+            value: _shapedSeparator,
+            onChanged: (v) => setState(() => _shapedSeparator = v),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

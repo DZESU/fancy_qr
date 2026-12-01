@@ -90,7 +90,14 @@ class FancyQrPainter extends CustomPainter {
         final left = origin.dx + c * m;
         final top = origin.dy + r * m;
         final role = matrix.roleOf(r, c);
-        if (role == QrModuleRole.finder && style.solidFinderPatterns) {
+        if (role == QrModuleRole.finder &&
+            style.solidFinderPatterns &&
+            style.eyeStyle.shapedSeparator) {
+          // Inside the 7x7 eye the shapes cover everything that matters,
+          // so leave the image showing in the corners the shape doesn't
+          // reach. In the 1-module separator ring, draw normal (light) dots.
+          if (_inEye(r, c, n)) continue;
+        } else if (role == QrModuleRole.finder && style.solidFinderPatterns) {
           // Light backdrop; the eye shapes are drawn on top afterwards.
           canvas.drawRect(
             Rect.fromLTWH(left, top, m + bleed, m + bleed),
@@ -130,6 +137,13 @@ class FancyQrPainter extends CustomPainter {
     }
   }
 
+  static bool _inEye(int r, int c, int n) {
+    bool inSpan(int v, int start) => v >= start && v < start + 7;
+    return (inSpan(r, 0) && inSpan(c, 0)) ||
+        (inSpan(r, 0) && inSpan(c, n - 7)) ||
+        (inSpan(r, n - 7) && inSpan(c, 0));
+  }
+
   static void _paintEye(
     Canvas canvas,
     Offset topLeft,
@@ -140,6 +154,21 @@ class FancyQrPainter extends CustomPainter {
     final outer = topLeft & Size.square(7 * m);
     final hole = outer.deflate(m);
     final ball = outer.deflate(2 * m);
+
+    if (eye.shapedSeparator) {
+      // Light separator that follows the frame shape, 1 module wide.
+      final separator = outer.inflate(m);
+      canvas.drawPath(
+        _shapePath(
+          eye.frameShape,
+          separator,
+          eye.frameShape == QrEyeShape.rounded
+              ? (eye.cornerRadius * outer.width + m) / separator.width
+              : eye.cornerRadius,
+        ),
+        Paint()..color = style.lightColor,
+      );
+    }
 
     final frame = Path()
       ..fillType = PathFillType.evenOdd
