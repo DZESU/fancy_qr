@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
-import 'package:qr/qr.dart';
 
 import 'fancy_qr_matrix.dart';
 import 'fancy_qr_painter.dart';
@@ -20,7 +19,7 @@ abstract final class FancyQr {
     ui.Image? image,
     FancyQrStyle style = const FancyQrStyle(),
     int size = 1024,
-    QrErrorCorrectLevel errorCorrectLevel = QrErrorCorrectLevel.high,
+    FancyQrErrorLevel errorCorrectLevel = FancyQrErrorLevel.high,
     int minVersion = 1,
   }) {
     final matrix = FancyQrMatrix.fromData(
@@ -57,7 +56,7 @@ abstract final class FancyQr {
     ui.Image? image,
     FancyQrStyle style = const FancyQrStyle(),
     int size = 1024,
-    QrErrorCorrectLevel errorCorrectLevel = QrErrorCorrectLevel.high,
+    FancyQrErrorLevel errorCorrectLevel = FancyQrErrorLevel.high,
     int minVersion = 1,
   }) async {
     final rendered = await toImage(

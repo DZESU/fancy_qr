@@ -28,9 +28,13 @@ dependencies:
 import 'package:fancy_qr/fancy_qr.dart';
 ```
 
-That one import exposes everything below. You do not need to import
-`package:qr` unless you set `errorCorrectLevel`, whose type is
-`QrErrorCorrectLevel` from `package:qr/qr.dart`.
+That one import exposes everything below, including `FancyQrErrorLevel`.
+You never need to import `package:qr` yourself.
+
+### Requirements
+
+Flutter 3.10 or newer (Dart 3.0 or newer). The only runtime dependency is
+`qr` 3.x, the same major version `qr_flutter` uses.
 
 ## Pick the right entry point
 
@@ -53,7 +57,7 @@ That one import exposes everything below. You do not need to import
 | `image` | `ImageProvider?` | `null` | Any provider: `AssetImage`, `NetworkImage`, `MemoryImage`, `FileImage`. `null` uses `style.backgroundColor`. |
 | `style` | `FancyQrStyle` | `FancyQrStyle()` | See below. |
 | `size` | `double?` | `null` | Edge length. `null` fills the largest square the parent allows, so give it bounded constraints. |
-| `errorCorrectLevel` | `QrErrorCorrectLevel` | `.high` | Keep `.high` when using an image. |
+| `errorCorrectLevel` | `FancyQrErrorLevel` | `.high` | Keep `.high` when using an image. |
 | `minVersion` | `int` | `1` | QR version 1 to 40. Higher means a denser grid with more, smaller dots. |
 | `semanticsLabel` | `String?` | `'QR code'` | Accessibility label. |
 
@@ -65,7 +69,7 @@ already scannable.
 ```text
 Future<Uint8List> FancyQr.toPngBytes({required String data, ui.Image? image,
     FancyQrStyle style, int size = 1024,
-    QrErrorCorrectLevel errorCorrectLevel = .high, int minVersion = 1})
+    FancyQrErrorLevel errorCorrectLevel = .high, int minVersion = 1})
 Future<ui.Image>  FancyQr.toImage(...same parameters...)
 Future<ui.Image>  FancyQr.matrixToImage(FancyQrMatrix matrix,
     {ui.Image? image, FancyQrStyle style, int size = 1024})
@@ -178,7 +182,7 @@ const style = FancyQrStyle(
 
 Follow these rules unless the user explicitly asks otherwise:
 
-1. Keep `errorCorrectLevel` at `QrErrorCorrectLevel.high` whenever there is an
+1. Keep `errorCorrectLevel` at `FancyQrErrorLevel.high` whenever there is an
    image.
 2. Keep `solidFinderPatterns: true`.
 3. Keep `dotScale` between 0.3 and 0.5. Below 0.3, readers start to miss dots
