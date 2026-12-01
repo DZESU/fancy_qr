@@ -7,7 +7,8 @@ dots. Finder patterns (the three corner squares) and alignment patterns are
 drawn solid. Error correction defaults to High (about 30%), so the image can
 disturb some modules and the code still scans.
 
-<img src="doc/preview.png" width="320" alt="Square dots"> <img src="doc/preview_circle.png" width="320" alt="Circle dots">
+<img src="doc/preview.png" width="240" alt="Square dots"> <img src="doc/preview_circle.png" width="240" alt="Circle dots">
+<img src="doc/eyes_rounded.png" width="240" alt="Rounded eyes"> <img src="doc/eyes_circle.png" width="240" alt="Circle eyes">
 
 It's pure Dart with no platform channels, so it runs on Android, iOS, web and
 desktop.
@@ -97,10 +98,27 @@ should call `dispose()` on it.
 | `imageFit` | `BoxFit` | `.cover` | |
 | `imageColorFilter` | `ColorFilter?` | `null` | For example, lighten a dark photo. |
 | `solidFinderPatterns` | `bool` | `true` | Keep `true`. |
+| `eyeStyle` | `QrEyeStyle` | `QrEyeStyle()` | Shape and color of the three corner eyes. Used only while `solidFinderPatterns` is `true`. |
 | `solidAlignmentPatterns` | `bool` | `true` | |
 | `solidTimingPatterns` | `bool` | `false` | |
 
 `FancyQrStyle` is immutable, has value equality, and has `copyWith`.
+
+### `QrEyeStyle` (finder pattern "eyes")
+
+Each eye has a 7x7 outer frame and a 3x3 inner ball. They are styled
+separately.
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `frameShape` | `QrEyeShape` | `.square` | `.square`, `.rounded` or `.circle` (a ring). |
+| `ballShape` | `QrEyeShape` | `.square` | `.square`, `.rounded` or `.circle`. |
+| `frameColor` | `Color?` | `null` | `null` uses `FancyQrStyle.darkColor`. |
+| `ballColor` | `Color?` | `null` | `null` uses `FancyQrStyle.darkColor`. |
+| `cornerRadius` | `double` | `0.3` | For `.rounded`, a fraction of the shape's width, from 0 to 0.5. |
+
+`QrEyeStyle` is immutable, has value equality, and has `copyWith`. Every
+frame and ball combination is covered by the scan tests.
 
 ### `FancyQrMatrix`
 
@@ -136,6 +154,22 @@ const FancyQrView(
     darkColor: Color(0xFF102A43),
     lightColor: Color(0xFFFFFBEA),
     quietZone: 3,
+  ),
+)
+```
+
+### Custom eye shapes
+
+```dart
+const FancyQrView(
+  data: 'https://example.com',
+  image: AssetImage('assets/photo.png'),
+  style: FancyQrStyle(
+    eyeStyle: QrEyeStyle(
+      frameShape: QrEyeShape.rounded,
+      ballShape: QrEyeShape.circle,
+      frameColor: Color(0xFF0B3D91),
+    ),
   ),
 )
 ```
@@ -184,7 +218,8 @@ Follow these rules unless the user explicitly asks otherwise:
 
 1. Keep `errorCorrectLevel` at `FancyQrErrorLevel.high` whenever there is an
    image.
-2. Keep `solidFinderPatterns: true`.
+2. Keep `solidFinderPatterns: true`. Any `eyeStyle` shape is fine, but keep
+   eye colors dark against the light backdrop.
 3. Keep `dotScale` between 0.3 and 0.5. Below 0.3, readers start to miss dots
    on busy images.
 4. Keep `darkColor` dark and `lightColor` light. Do not swap them. Inverted

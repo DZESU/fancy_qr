@@ -89,7 +89,16 @@ class FancyQrPainter extends CustomPainter {
         final isDark = matrix.isDark(r, c);
         final left = origin.dx + c * m;
         final top = origin.dy + r * m;
-        if (_isSolid(matrix.roleOf(r, c), style)) {
+        final role = matrix.roleOf(r, c);
+        if (role == QrModuleRole.finder && style.solidFinderPatterns) {
+          // Light backdrop; the eye shapes are drawn on top afterwards.
+          canvas.drawRect(
+            Rect.fromLTWH(left, top, m + bleed, m + bleed),
+            solidLight,
+          );
+          continue;
+        }
+        if (_isSolid(role, style)) {
           canvas.drawRect(
             Rect.fromLTWH(left, top, m + bleed, m + bleed),
             isDark ? solidDark : solidLight,
@@ -107,6 +116,68 @@ class FancyQrPainter extends CustomPainter {
           );
         }
       }
+    }
+
+    if (style.solidFinderPatterns) {
+      for (final (row, col) in [(0, 0), (0, n - 7), (n - 7, 0)]) {
+        _paintEye(
+          canvas,
+          Offset(origin.dx + col * m, origin.dy + row * m),
+          m,
+          style,
+        );
+      }
+    }
+  }
+
+  static void _paintEye(
+    Canvas canvas,
+    Offset topLeft,
+    double m,
+    FancyQrStyle style,
+  ) {
+    final eye = style.eyeStyle;
+    final outer = topLeft & Size.square(7 * m);
+    final hole = outer.deflate(m);
+    final ball = outer.deflate(2 * m);
+
+    final frame = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addPath(
+          _shapePath(eye.frameShape, outer, eye.cornerRadius), Offset.zero)
+      ..addPath(
+        _shapePath(
+          eye.frameShape,
+          hole,
+          // Keep the ring an even 1 module thick around rounded corners.
+          eye.frameShape == QrEyeShape.rounded
+              ? ((eye.cornerRadius * outer.width - m) / hole.width)
+                  .clamp(0.0, 0.5)
+              : eye.cornerRadius,
+        ),
+        Offset.zero,
+      );
+    canvas.drawPath(
+      frame,
+      Paint()..color = eye.frameColor ?? style.darkColor,
+    );
+    canvas.drawPath(
+      _shapePath(eye.ballShape, ball, eye.cornerRadius),
+      Paint()..color = eye.ballColor ?? style.darkColor,
+    );
+  }
+
+  static Path _shapePath(QrEyeShape shape, Rect rect, double radius) {
+    switch (shape) {
+      case QrEyeShape.square:
+        return Path()..addRect(rect);
+      case QrEyeShape.rounded:
+        return Path()
+          ..addRRect(
+            RRect.fromRectAndRadius(rect, Radius.circular(radius * rect.width)),
+          );
+      case QrEyeShape.circle:
+        return Path()..addOval(rect);
     }
   }
 
