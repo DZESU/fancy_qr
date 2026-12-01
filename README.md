@@ -8,7 +8,7 @@ drawn solid. Error correction defaults to High (about 30%), so the image can
 disturb some modules and the code still scans.
 
 <img src="doc/preview.png" width="240" alt="Square dots"> <img src="doc/preview_circle.png" width="240" alt="Circle dots">
-<img src="doc/eyes_rounded.png" width="240" alt="Rounded eyes"> <img src="doc/eyes_circle.png" width="240" alt="Circle eyes">
+<img src="doc/eyes_rounded.png" width="240" alt="Rounded eyes"> <img src="doc/eyes_circle_shaped.png" width="240" alt="Circle eyes with shaped separator">
 
 It's pure Dart with no platform channels, so it runs on Android, iOS, web and
 desktop.
@@ -116,9 +116,17 @@ separately.
 | `frameColor` | `Color?` | `null` | `null` uses `FancyQrStyle.darkColor`. |
 | `ballColor` | `Color?` | `null` | `null` uses `FancyQrStyle.darkColor`. |
 | `cornerRadius` | `double` | `0.3` | For `.rounded`, a fraction of the shape's width, from 0 to 0.5. |
+| `shapedSeparator` | `bool` | `false` | When `true`, the light gap around each eye follows `frameShape`, so the image and dots fill the corners outside a rounded or circle eye. No effect with a square frame. |
 
 `QrEyeStyle` is immutable, has value equality, and has `copyWith`. Every
-frame and ball combination is covered by the scan tests.
+frame and ball combination is covered by the scan tests, with
+`shapedSeparator` both off and on.
+
+About `shapedSeparator`: the QR spec wants a square light ring (the
+"separator") around each eye. Scanners find eyes by scanning lines through
+their centers and checking the dark/light ratio, and a shaped separator keeps
+those lines intact, so in practice it scans. It is off by default because it
+is not strictly spec compliant.
 
 ### `FancyQrMatrix`
 
@@ -169,6 +177,7 @@ const FancyQrView(
       frameShape: QrEyeShape.rounded,
       ballShape: QrEyeShape.circle,
       frameColor: Color(0xFF0B3D91),
+      shapedSeparator: true, // light gap follows the rounded frame
     ),
   ),
 )

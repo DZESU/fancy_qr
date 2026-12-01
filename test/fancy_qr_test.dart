@@ -141,6 +141,27 @@ void main() {
           });
           expect(text, url);
         });
+
+        testWidgets(
+          'eyes with shaped separator: ${frame.name} frame, ${ball.name} ball',
+          (tester) async {
+            final text = await tester.runAsync(() async {
+              final bg = await loadFixture();
+              return renderAndDecode(
+                url,
+                background: bg,
+                style: FancyQrStyle(
+                  eyeStyle: QrEyeStyle(
+                    frameShape: frame,
+                    ballShape: ball,
+                    shapedSeparator: true,
+                  ),
+                ),
+              );
+            });
+            expect(text, url);
+          },
+        );
       }
     }
 
