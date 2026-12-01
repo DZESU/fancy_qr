@@ -20,8 +20,8 @@ class FancyQrStyle {
     this.solidFinderPatterns = true,
     this.solidAlignmentPatterns = true,
     this.solidTimingPatterns = false,
-  }) : assert(dotScale > 0 && dotScale <= 1),
-       assert(quietZone >= 0);
+  })  : assert(dotScale > 0 && dotScale <= 1),
+        assert(quietZone >= 0);
 
   /// Size of each dot as a fraction of the module size (0-1].
   ///
@@ -113,17 +113,17 @@ class FancyQrStyle {
 
   @override
   int get hashCode => Object.hash(
-    dotScale,
-    dotShape,
-    darkColor,
-    lightColor,
-    quietZone,
-    quietZoneColor,
-    backgroundColor,
-    imageFit,
-    imageColorFilter,
-    solidFinderPatterns,
-    solidAlignmentPatterns,
-    solidTimingPatterns,
-  );
+        dotScale,
+        dotShape,
+        darkColor,
+        lightColor,
+        quietZone,
+        quietZoneColor,
+        backgroundColor,
+        imageFit,
+        imageColorFilter,
+        solidFinderPatterns,
+        solidAlignmentPatterns,
+        solidTimingPatterns,
+      );
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:qr/qr.dart';
 
 import 'fancy_qr_matrix.dart';
 import 'fancy_qr_painter.dart';
@@ -21,7 +20,7 @@ class FancyQrView extends StatefulWidget {
     this.image,
     this.style = const FancyQrStyle(),
     this.size,
-    this.errorCorrectLevel = QrErrorCorrectLevel.high,
+    this.errorCorrectLevel = FancyQrErrorLevel.high,
     this.minVersion = 1,
     this.semanticsLabel,
   });
@@ -38,8 +37,8 @@ class FancyQrView extends StatefulWidget {
   /// Edge length. When null, the code fills the largest square available.
   final double? size;
 
-  /// Error correction level; keep [QrErrorCorrectLevel.high] for images.
-  final QrErrorCorrectLevel errorCorrectLevel;
+  /// Error correction level; keep [FancyQrErrorLevel.high] for images.
+  final FancyQrErrorLevel errorCorrectLevel;
 
   /// Minimum QR version (1-40). Higher versions mean more, smaller dots.
   final int minVersion;
@@ -57,7 +56,7 @@ class _FancyQrViewState extends State<FancyQrView> {
   ImageInfo? _imageInfo;
   late final ImageStreamListener _listener = ImageStreamListener(
     _onImage,
-    onError: (_, _) => _setImage(null),
+    onError: (_, __) => _setImage(null),
   );
 
   @override
@@ -84,10 +83,10 @@ class _FancyQrViewState extends State<FancyQrView> {
   }
 
   FancyQrMatrix _buildMatrix() => FancyQrMatrix.fromData(
-    widget.data,
-    errorCorrectLevel: widget.errorCorrectLevel,
-    minVersion: widget.minVersion,
-  );
+        widget.data,
+        errorCorrectLevel: widget.errorCorrectLevel,
+        minVersion: widget.minVersion,
+      );
 
   void _resolveImage() {
     final provider = widget.image;

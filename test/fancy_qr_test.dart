@@ -93,7 +93,8 @@ void main() {
     });
 
     test('defaults to high error correction', () {
-      expect(FancyQrMatrix.fromData('x').errorCorrectLevel.recoveryRate, 30);
+      expect(FancyQrMatrix.fromData('x').errorCorrectLevel,
+          FancyQrErrorLevel.high);
     });
   });
 

@@ -1,5 +1,29 @@
 import 'package:qr/qr.dart';
 
+/// QR error correction level. Higher levels survive more damage, which the
+/// background image causes, at the cost of a denser grid.
+enum FancyQrErrorLevel {
+  /// About 7% recovery.
+  low(7, QrErrorCorrectLevel.L),
+
+  /// About 15% recovery.
+  medium(15, QrErrorCorrectLevel.M),
+
+  /// About 25% recovery.
+  quartile(25, QrErrorCorrectLevel.Q),
+
+  /// About 30% recovery. The default, and the right choice with an image.
+  high(30, QrErrorCorrectLevel.H);
+
+  const FancyQrErrorLevel(this.recoveryRate, this._qrValue);
+
+  /// Approximate share of the code, in percent, that can be lost and
+  /// still decode.
+  final int recoveryRate;
+
+  final int _qrValue;
+}
+
 /// What a module is used for in the QR symbol.
 enum QrModuleRole {
   /// One of the three 7x7 finder patterns, including its 1-module light
@@ -19,27 +43,28 @@ enum QrModuleRole {
 /// The module grid of a QR code, plus the structural role of each module.
 class FancyQrMatrix {
   FancyQrMatrix._(this.data, this.errorCorrectLevel, this.version, this._dark)
-    : size = version * 4 + 17 {
+      : size = version * 4 + 17 {
     _roles = List<QrModuleRole>.filled(size * size, QrModuleRole.data);
     _markRoles();
   }
 
   /// Encodes [data] into a QR matrix.
   ///
-  /// The default [errorCorrectLevel] is [QrErrorCorrectLevel.high] (~30%
+  /// The default [errorCorrectLevel] is [FancyQrErrorLevel.high] (~30%
   /// recovery), which leaves room for the image to disturb some modules.
   /// Use [minVersion] (1-40) to force a denser grid, which gives the
   /// background image more dots to show through.
   factory FancyQrMatrix.fromData(
     String data, {
-    QrErrorCorrectLevel errorCorrectLevel = QrErrorCorrectLevel.high,
+    FancyQrErrorLevel errorCorrectLevel = FancyQrErrorLevel.high,
     int minVersion = 1,
   }) {
-    final qrCode = QrCode(
-      payload: QrPayload.fromString(data),
-      errorCorrectLevel: errorCorrectLevel,
-      minTypeNumber: minVersion,
-    );
+    RangeError.checkValueInInterval(minVersion, 1, 40, 'minVersion');
+    final level = errorCorrectLevel._qrValue;
+    var qrCode = QrCode.fromData(data: data, errorCorrectLevel: level);
+    if (qrCode.typeNumber < minVersion) {
+      qrCode = QrCode(minVersion, level)..addData(data);
+    }
     final image = QrImage(qrCode);
     final n = image.moduleCount;
     final dark = List<bool>.generate(n * n, (i) => image.isDark(i ~/ n, i % n));
@@ -50,7 +75,7 @@ class FancyQrMatrix {
   final String data;
 
   /// The error correction level used.
-  final QrErrorCorrectLevel errorCorrectLevel;
+  final FancyQrErrorLevel errorCorrectLevel;
 
   /// QR version (1-40).
   final int version;

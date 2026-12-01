@@ -10,23 +10,23 @@ import 'package:flutter_test/flutter_test.dart';
 const _asset = 'assets/photo.png';
 
 Widget widgetWithAsset() => const FancyQrView(
-  data: 'https://example.com',
-  image: AssetImage(_asset),
-  size: 280,
-);
+      data: 'https://example.com',
+      image: AssetImage(_asset),
+      size: 280,
+    );
 
 Widget customLook() => const FancyQrView(
-  data: 'https://example.com',
-  image: AssetImage(_asset),
-  minVersion: 6,
-  style: FancyQrStyle(
-    dotScale: 0.45,
-    dotShape: QrDotShape.circle,
-    darkColor: Color(0xFF102A43),
-    lightColor: Color(0xFFFFFBEA),
-    quietZone: 3,
-  ),
-);
+      data: 'https://example.com',
+      image: AssetImage(_asset),
+      minVersion: 6,
+      style: FancyQrStyle(
+        dotScale: 0.45,
+        dotShape: QrDotShape.circle,
+        darkColor: Color(0xFF102A43),
+        lightColor: Color(0xFFFFFBEA),
+        quietZone: 3,
+      ),
+    );
 
 Future<Uint8List> exportQr(ImageProvider provider) async {
   final background = await FancyQr.loadImage(provider);
