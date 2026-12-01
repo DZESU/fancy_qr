@@ -4,6 +4,78 @@ import 'package:flutter/painting.dart';
 /// Shape used for the per-module dots.
 enum QrDotShape { square, circle }
 
+/// Shape of a QR "eye" part: the 7x7 outer frame or the 3x3 inner ball of
+/// a finder pattern.
+enum QrEyeShape {
+  /// Sharp corners, like a standard QR code.
+  square,
+
+  /// Square with rounded corners. See [QrEyeStyle.cornerRadius].
+  rounded,
+
+  /// A circle (for the frame, a ring).
+  circle,
+}
+
+/// How the three finder patterns ("eyes") are drawn.
+///
+/// Only applies while [FancyQrStyle.solidFinderPatterns] is true.
+@immutable
+class QrEyeStyle {
+  const QrEyeStyle({
+    this.frameShape = QrEyeShape.square,
+    this.ballShape = QrEyeShape.square,
+    this.frameColor,
+    this.ballColor,
+    this.cornerRadius = 0.3,
+  }) : assert(cornerRadius >= 0 && cornerRadius <= 0.5);
+
+  /// Shape of the 7x7 outer frame.
+  final QrEyeShape frameShape;
+
+  /// Shape of the 3x3 inner ball.
+  final QrEyeShape ballShape;
+
+  /// Frame color. Defaults to [FancyQrStyle.darkColor].
+  final Color? frameColor;
+
+  /// Ball color. Defaults to [FancyQrStyle.darkColor].
+  final Color? ballColor;
+
+  /// Corner radius for [QrEyeShape.rounded], as a fraction of the shape's
+  /// width (0 to 0.5; 0.5 is fully round).
+  final double cornerRadius;
+
+  QrEyeStyle copyWith({
+    QrEyeShape? frameShape,
+    QrEyeShape? ballShape,
+    Color? frameColor,
+    Color? ballColor,
+    double? cornerRadius,
+  }) {
+    return QrEyeStyle(
+      frameShape: frameShape ?? this.frameShape,
+      ballShape: ballShape ?? this.ballShape,
+      frameColor: frameColor ?? this.frameColor,
+      ballColor: ballColor ?? this.ballColor,
+      cornerRadius: cornerRadius ?? this.cornerRadius,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is QrEyeStyle &&
+      other.frameShape == frameShape &&
+      other.ballShape == ballShape &&
+      other.frameColor == frameColor &&
+      other.ballColor == ballColor &&
+      other.cornerRadius == cornerRadius;
+
+  @override
+  int get hashCode =>
+      Object.hash(frameShape, ballShape, frameColor, ballColor, cornerRadius);
+}
+
 /// Visual options for a fancy QR code.
 @immutable
 class FancyQrStyle {
@@ -18,6 +90,7 @@ class FancyQrStyle {
     this.imageFit = BoxFit.cover,
     this.imageColorFilter,
     this.solidFinderPatterns = true,
+    this.eyeStyle = const QrEyeStyle(),
     this.solidAlignmentPatterns = true,
     this.solidTimingPatterns = false,
   })  : assert(dotScale > 0 && dotScale <= 1),
@@ -58,6 +131,10 @@ class FancyQrStyle {
   /// Draw the three finder patterns as solid blocks (strongly recommended).
   final bool solidFinderPatterns;
 
+  /// Shapes and colors of the three finder patterns ("eyes"). Used only
+  /// when [solidFinderPatterns] is true.
+  final QrEyeStyle eyeStyle;
+
   /// Draw alignment patterns as solid blocks.
   final bool solidAlignmentPatterns;
 
@@ -75,6 +152,7 @@ class FancyQrStyle {
     BoxFit? imageFit,
     ColorFilter? imageColorFilter,
     bool? solidFinderPatterns,
+    QrEyeStyle? eyeStyle,
     bool? solidAlignmentPatterns,
     bool? solidTimingPatterns,
   }) {
@@ -89,6 +167,7 @@ class FancyQrStyle {
       imageFit: imageFit ?? this.imageFit,
       imageColorFilter: imageColorFilter ?? this.imageColorFilter,
       solidFinderPatterns: solidFinderPatterns ?? this.solidFinderPatterns,
+      eyeStyle: eyeStyle ?? this.eyeStyle,
       solidAlignmentPatterns:
           solidAlignmentPatterns ?? this.solidAlignmentPatterns,
       solidTimingPatterns: solidTimingPatterns ?? this.solidTimingPatterns,
@@ -108,6 +187,7 @@ class FancyQrStyle {
       other.imageFit == imageFit &&
       other.imageColorFilter == imageColorFilter &&
       other.solidFinderPatterns == solidFinderPatterns &&
+      other.eyeStyle == eyeStyle &&
       other.solidAlignmentPatterns == solidAlignmentPatterns &&
       other.solidTimingPatterns == solidTimingPatterns;
 
@@ -123,6 +203,7 @@ class FancyQrStyle {
         imageFit,
         imageColorFilter,
         solidFinderPatterns,
+        eyeStyle,
         solidAlignmentPatterns,
         solidTimingPatterns,
       );

@@ -124,6 +124,45 @@ void main() {
       }
     }
 
+    for (final frame in QrEyeShape.values) {
+      for (final ball in QrEyeShape.values) {
+        testWidgets('eyes: ${frame.name} frame, ${ball.name} ball', (
+          tester,
+        ) async {
+          final text = await tester.runAsync(() async {
+            final bg = await loadFixture();
+            return renderAndDecode(
+              url,
+              background: bg,
+              style: FancyQrStyle(
+                eyeStyle: QrEyeStyle(frameShape: frame, ballShape: ball),
+              ),
+            );
+          });
+          expect(text, url);
+        });
+      }
+    }
+
+    testWidgets('eyes with custom colors', (tester) async {
+      final text = await tester.runAsync(() async {
+        final bg = await loadFixture();
+        return renderAndDecode(
+          url,
+          background: bg,
+          style: const FancyQrStyle(
+            eyeStyle: QrEyeStyle(
+              frameShape: QrEyeShape.rounded,
+              ballShape: QrEyeShape.circle,
+              frameColor: Color(0xFF0B3D91),
+              ballColor: Color(0xFF7A0019),
+            ),
+          ),
+        );
+      });
+      expect(text, url);
+    });
+
     testWidgets('dense grid with custom colors', (tester) async {
       final text = await tester.runAsync(() async {
         final bg = await loadFixture();
@@ -149,6 +188,17 @@ void main() {
       expect(bytes!.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
       expect(img.decodePng(bytes)!.width, 256);
     });
+  });
+
+  test('QrEyeStyle value equality and copyWith', () {
+    const a = QrEyeStyle(frameShape: QrEyeShape.circle);
+    expect(a, const QrEyeStyle(frameShape: QrEyeShape.circle));
+    expect(a.copyWith(ballShape: QrEyeShape.rounded).ballShape,
+        QrEyeShape.rounded);
+    expect(
+      const FancyQrStyle(eyeStyle: a),
+      const FancyQrStyle().copyWith(eyeStyle: a),
+    );
   });
 
   testWidgets('FancyQrView lays out at the requested size', (tester) async {

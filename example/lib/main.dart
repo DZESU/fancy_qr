@@ -37,14 +37,17 @@ class _DemoPageState extends State<DemoPage> {
   int _quietZone = 2;
   int _minVersion = 6;
   QrDotShape _shape = QrDotShape.square;
+  QrEyeShape _eyeFrame = QrEyeShape.square;
+  QrEyeShape _eyeBall = QrEyeShape.square;
   Color _darkColor = Colors.black;
 
   FancyQrStyle get _style => FancyQrStyle(
-    dotScale: _dotScale,
-    dotShape: _shape,
-    darkColor: _darkColor,
-    quietZone: _quietZone,
-  );
+        dotScale: _dotScale,
+        dotShape: _shape,
+        eyeStyle: QrEyeStyle(frameShape: _eyeFrame, ballShape: _eyeBall),
+        darkColor: _darkColor,
+        quietZone: _quietZone,
+      );
 
   Future<void> _export() async {
     final image = _useImage ? await FancyQr.loadImage(_background) : null;
@@ -146,6 +149,16 @@ class _DemoPageState extends State<DemoPage> {
               onSelectionChanged: (s) => setState(() => _shape = s.first),
             ),
           ),
+          _EyeShapePicker(
+            label: 'Eye frame',
+            value: _eyeFrame,
+            onChanged: (v) => setState(() => _eyeFrame = v),
+          ),
+          _EyeShapePicker(
+            label: 'Eye ball',
+            value: _eyeBall,
+            onChanged: (v) => setState(() => _eyeBall = v),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Wrap(
@@ -211,6 +224,41 @@ class _SliderTile extends StatelessWidget {
         max: max,
         divisions: divisions,
         onChanged: onChanged,
+      ),
+    );
+  }
+}
+
+class _EyeShapePicker extends StatelessWidget {
+  const _EyeShapePicker({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final QrEyeShape value;
+  final ValueChanged<QrEyeShape> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label),
+          const SizedBox(height: 4),
+          SegmentedButton<QrEyeShape>(
+            segments: const [
+              ButtonSegment(value: QrEyeShape.square, label: Text('Square')),
+              ButtonSegment(value: QrEyeShape.rounded, label: Text('Rounded')),
+              ButtonSegment(value: QrEyeShape.circle, label: Text('Circle')),
+            ],
+            selected: {value},
+            onSelectionChanged: (s) => onChanged(s.first),
+          ),
+        ],
       ),
     );
   }

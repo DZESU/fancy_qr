@@ -28,6 +28,18 @@ Widget customLook() => const FancyQrView(
       ),
     );
 
+Widget customEyes() => const FancyQrView(
+      data: 'https://example.com',
+      image: AssetImage(_asset),
+      style: FancyQrStyle(
+        eyeStyle: QrEyeStyle(
+          frameShape: QrEyeShape.rounded,
+          ballShape: QrEyeShape.circle,
+          frameColor: Color(0xFF0B3D91),
+        ),
+      ),
+    );
+
 Future<Uint8List> exportQr(ImageProvider provider) async {
   final background = await FancyQr.loadImage(provider);
   return FancyQr.toPngBytes(
@@ -80,6 +92,7 @@ void main() {
     expect(find.byType(FancyQrView), findsNWidgets(2));
     expect(widgetWithAsset(), isA<FancyQrView>());
     expect(customLook(), isA<FancyQrView>());
+    expect(customEyes(), isA<FancyQrView>());
     final out = await tester.runAsync(() => exportQr(MemoryImage(png)));
     expect(out!.sublist(1, 4), 'PNG'.codeUnits);
   });
